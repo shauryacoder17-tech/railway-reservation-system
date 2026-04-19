@@ -1,134 +1,177 @@
 # Railway Reservation System
 
-This project aims to build a railway reservation system which is a software application that handles the entire booking data of the railway. It has been developed to override the problems prevailing in the practical manual system. It is fully based on the concept of reserving train tickets for various destinations reliably and consistently. It reduces the stress and workload of the employee who books the ticket. It also lets the travelers book and finds schedules for the trains with ease. This software can also be used by different railway companies to carry out operations in a smooth, effective, and automated manner.
+> 🎓 **PBL Project — Database Management System**  
+> Built with **PostgreSQL + PL/pgSQL + Node.js + Express + HTML/CSS/JS**
 
-## Technologies Used
+A full-featured railway reservation system with a modern web interface. The core database logic is powered entirely by **PostgreSQL stored procedures, functions, triggers, and role-based access control**.
 
--   PostgreSQL
--   PLpgSQL
+---
 
-## Installation
+## ✨ Features
 
--   Install [postgres](https://www.postgresql.org/download/)
--   Clone this repository
-    ```sh
-    $ git clone git@github.com:Smile040501/RailwayReservationSystem.git
-    ```
--   Change the directory to the source code directory
-    ```sh
-    $ cd RailwayReservationSystem/src
-    ```
--   Start **psql** and execute the **makefile.sql**.\
-    The passwords for the testing users are their names itself which needs to be entered for every execution of the makefile.
-    ```sh
-    $ psql -U postgres
-    ```
-    ```
-    postgres=# \i makefile.sql
-    ```
+| Feature | Description |
+|--------|-------------|
+| 🔍 **Search Trains** | Find available trains between stations on a specific date |
+| 📋 **Train Schedule** | View full stop-by-stop schedule of any train |
+| 🏢 **Station Board** | Live board showing all trains at a station |
+| 🎫 **PNR Lookup** | Get complete ticket details by PNR number |
+| 🎟️ **Book Tickets** | Book tickets for multiple passengers at once |
+| ✨ **Registration** | Create new user accounts |
+| 🔐 **Role Security** | PostgreSQL RBAC + Row Level Security |
+| 🤖 **Auto Seat Allocation** | Trigger-based best-seat assignment |
 
-## ER Diagram
+---
 
-![ER Diagram](./images/er-diagram.png "Railway Reservation System")
+## 🛠️ Technologies Used
 
-## Structure, Integrity and General Constraints of the Database
+- **Database**: PostgreSQL + PL/pgSQL (stored procedures, functions, triggers, views)
+- **Backend API**: Node.js + Express.js
+- **Frontend**: Vanilla HTML5 + CSS3 + JavaScript
+- **Database Driver**: `pg` (node-postgres)
 
-**Users** (Customers with an account and the authority to book tickets)
+---
 
-![](images/t1.png)
+## 🚀 Installation & Setup
 
-**Passengers** (Miscellaneous customers)
+### Prerequisites
+- [PostgreSQL](https://www.postgresql.org/download/windows/) (v13+)
+- [Node.js](https://nodejs.org) (v16+)
 
-![](images/t2.png)
+---
 
-**Railway Stations**
+### Step 1 — Setup the Database
 
-![](images/t3.png)
+1. Install PostgreSQL and make sure `psql` is in your PATH
+2. Navigate to the `src/` directory:
+   ```powershell
+   cd RailwayReservationSystem/src
+   psql -U postgres
+   ```
+3. Inside `psql`, run:
+   ```sql
+   \i makefile.sql
+   ```
+   This creates the database, all tables, procedures, functions, triggers, roles, and seeds test data.
 
-**Trains**
+---
 
-![](images/t4.png)
+### Step 2 — Configure the Backend
 
-**Schedule**
+```powershell
+cd web/backend
+copy .env.example .env
+```
 
-![](images/t5.png)
+Edit `.env` and set your PostgreSQL password:
+```env
+DB_PASSWORD=your_postgres_password_here
+```
 
-**Ticket**
+---
 
-![](images/t6.png)
+### Step 3 — Install Dependencies & Start
 
-## Functionalities of the Project
+```powershell
+cd web/backend
+npm install
+npm start
+```
 
-See [`FUNCTIONALITIES.md`](FUNCTIONALITIES.md) for detailed usage.
+Open your browser → **http://localhost:3000** 🎉
 
--   Services for the `station_master` Role
-    -   Add a New Railway Station
-    -   Add a New Train and its Schedule
-    -   Update the Delay Time of a Train
--   Services for the `users` Role (Customers with an account)
-    -   Book Tickets
-    -   Cancel Booking
--   Services for everyone
-    -   Create a New Account and Register as a Customer
-    -   Available Trains Between Two Given Stations On a Given Date
-    -   Full Schedule of a Given Train
-    -   Schedule of Different Trains at a Given Station
-    -   Fare of a Given Train Between Two Given Stations
-    -   Get Details of a Passenger Given PNR
-    -   Number of Seats Available in a Given Train Between Two Given Stations on a Given Date
-    -   Check Ticket Status
-    -   Check Delay Time of a Train
+---
 
-## Design
+## 🗄️ Database Architecture
 
-See [`DESIGN.md`](DESIGN.md)
+### Tables
+| Table | Description |
+|-------|-------------|
+| `railway_station` | Station name, city, state |
+| `train` | Train info, total seats, running days |
+| `schedule` | Stop-by-stop schedule with arr/dep times and fares |
+| `seat` | Individual seat records per train |
+| `ticket` | Booking records (PNR, status, passenger, seat) |
+| `passenger` | Passenger details |
+| `users` | Registered user accounts |
 
-## Contributors
+### Roles
+| Role | Description |
+|------|-------------|
+| `station_master` | Add stations, trains, update delays |
+| `users` | Book/cancel tickets, view own data |
+| `passenger` | Read-only access without an account |
+| `dbAdmin` | Full database access |
 
-<table>
-    <tr>
-        <td align="center">
-            <a href="https://www.linkedin.com/in/mayank-singla-001pt">
-                <img
-                    src="https://avatars.githubusercontent.com/u/62458127?v=4&s=150"
-                    width="150px"
-                    alt="Mayank Singla"
-                />
-                <br/>
-                <sub>
-                    <b>Mayank Singla</b>
-                </sub>
-            </a>
-        </td>
-        <td align="center">
-            <a href="https://github.com/mishra-satyam">
-                <img
-                    src="https://avatars.githubusercontent.com/u/72550253?v=4&s=150"
-                    width="150px"
-                    alt="Satyam Mishra"
-                />
-                <br/>
-                <sub>
-                    <b>Satyam Mishra</b>
-                </sub>
-            </a>
-        </td>
-        <td align="center">
-            <a href="https://github.com/agarwaladitya0401">
-                <img
-                    src="https://avatars.githubusercontent.com/u/67512998?v=4&s=150"
-                    width="150px"
-                    alt="Aditya Agarwal"
-                />
-                <br/>
-                <sub>
-                    <b>Aditya Agarwal</b>
-                </sub>
-            </a>
-        </td>
-    </tr>
-</table>
+### Test Accounts (pre-seeded)
 
-## License
+| Email | Password | Role |
+|-------|----------|------|
+| `abc@abc.com` | `abc@abc.com` | users |
+| `def@def.com` | `def@def.com` | users |
+| `passenger` | `passenger` | passenger |
+
+---
+
+## 📁 Project Structure
+
+```
+RailwayReservationSystem/
+├── src/                          # PostgreSQL source code
+│   ├── main/
+│   │   ├── tables.sql            # Schema definitions
+│   │   ├── queries.sql           # Stored procedures & functions
+│   │   ├── triggers.sql          # Auto seat allocation triggers
+│   │   ├── views.sql             # Database views
+│   │   ├── indexes.sql           # Performance indexes
+│   │   ├── operators.sql         # Custom operators
+│   │   └── types_and_extensions.sql
+│   ├── roles/                    # RBAC + Row Level Security
+│   ├── tests/                    # Seed data for demos
+│   ├── utils/utils.sql           # Helper functions
+│   ├── makefile.sql              # Setup script
+│   └── clean.sql                 # Cleanup script
+│
+├── web/                          # Web application layer
+│   ├── backend/
+│   │   ├── server.js             # Express server
+│   │   ├── db.js                 # PostgreSQL connection
+│   │   ├── routes/
+│   │   │   ├── trains.js         # Train API endpoints
+│   │   │   ├── stations.js       # Station API endpoints
+│   │   │   ├── tickets.js        # Ticket API endpoints
+│   │   │   └── users.js          # User API endpoints
+│   │   └── package.json
+│   └── frontend/
+│       ├── index.html            # Main web page
+│       ├── style.css             # Premium dark theme CSS
+│       └── app.js                # Frontend logic
+│
+├── images/                       # ER diagram and screenshots
+├── DESIGN.md                     # Database design decisions
+├── FUNCTIONALITIES.md            # Detailed feature documentation
+└── README.md
+```
+
+---
+
+## 🎯 Key Database Concepts Demonstrated
+
+1. **PL/pgSQL Stored Procedures** — `book_tickets()`, `cancel_booking()`, `add_schedule()`
+2. **Functions** — `get_trains()`, `get_fare()`, `get_passenger_details()`, etc.
+3. **Triggers** — Auto seat allocation on booking and cancellation
+4. **Row Level Security (RLS)** — Users can only see their own data
+5. **Custom Types** — `SEAT_TYPE`, `BOOKING_STATUS`, `DAY_OF_WEEK`, `DAY_TIME`
+6. **Views** — `stations_trains` for complex join results
+7. **Indexes** — Performance optimization on frequently queried columns
+8. **Custom Operators** — Array intersection and day-difference operators
+9. **UUID Primary Keys** — For PNR numbers using `uuid-ossp` extension
+
+---
+
+## 📜 License
 
 [MIT](LICENSE)
+
+---
+
+*Made with ❤️ for DBMS PBL — 2024*

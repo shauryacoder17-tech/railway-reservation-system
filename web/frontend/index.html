@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailConnect — Railway Reservation System</title>
+  <meta name="description" content="Book train tickets, check PNR status, view train schedules and station boards with RailConnect — a modern railway reservation system." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">🚂</div>
+      <span class="nav-title">RailConnect</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-search"    onclick="switchTab('search')">Search Trains</button>
+      <button class="nav-tab"        id="tab-schedule"  onclick="switchTab('schedule')">Schedule</button>
+      <button class="nav-tab"        id="tab-station"   onclick="switchTab('station')">Station Board</button>
+      <button class="nav-tab"        id="tab-pnr"       onclick="switchTab('pnr')">Check PNR</button>
+      <button class="nav-tab"        id="tab-book"      onclick="switchTab('book')">Book Ticket</button>
+      <button class="nav-tab"        id="tab-register"  onclick="switchTab('register')">Register</button>
+    </div>
+    <div class="nav-status" id="db-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Connecting...</span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🎓 PBL Project — DBMS</div>
+      <h1 class="hero-title">Railway Reservation<br /><span class="gradient-text">System</span></h1>
+      <p class="hero-subtitle">Book tickets, track trains, and manage your journey — all in one place.</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" id="stat-stations">—</span><span class="stat-label">Stations</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" id="stat-trains">—</span><span class="stat-label">Trains</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">PostgreSQL</span><span class="stat-label">Database</span></div>
+      </div>
+    </div>
+    <div class="hero-train">
+      <div class="train-animated">🚄</div>
+      <div class="train-track"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- ===== SEARCH TRAINS ===== -->
+    <section class="tab-panel active" id="panel-search">
+      <div class="panel-header">
+        <h2>🔍 Search Trains</h2>
+        <p>Find available trains between two stations on a specific date</p>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="search-src">From Station</label>
+            <select id="search-src" class="form-control">
+              <option value="">Select departure station...</option>
+            </select>
+          </div>
+          <div class="swap-btn-wrap">
+            <button class="swap-btn" onclick="swapStations('search-src','search-dest')" title="Swap stations">⇄</button>
+          </div>
+          <div class="form-group">
+            <label for="search-dest">To Station</label>
+            <select id="search-dest" class="form-control">
+              <option value="">Select arrival station...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="search-date">Journey Date</label>
+            <input type="date" id="search-date" class="form-control" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="searchTrains()" id="btn-search-trains">
+          <span>Search Trains</span><span class="btn-icon">→</span>
+        </button>
+      </div>
+      <div id="search-results" class="results-area"></div>
+    </section>
+
+    <!-- ===== TRAIN SCHEDULE ===== -->
+    <section class="tab-panel" id="panel-schedule">
+      <div class="panel-header">
+        <h2>📋 Train Schedule</h2>
+        <p>View the complete stop-by-stop schedule of any train</p>
+      </div>
+      <div class="card">
+        <div class="form-grid single">
+          <div class="form-group">
+            <label for="schedule-train">Select Train</label>
+            <select id="schedule-train" class="form-control">
+              <option value="">Select a train...</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="getSchedule()">
+          <span>View Schedule</span><span class="btn-icon">→</span>
+        </button>
+      </div>
+      <div id="schedule-results" class="results-area"></div>
+    </section>
+
+    <!-- ===== STATION BOARD ===== -->
+    <section class="tab-panel" id="panel-station">
+      <div class="panel-header">
+        <h2>🏢 Station Board</h2>
+        <p>View all trains departing and arriving at a station</p>
+      </div>
+      <div class="card">
+        <div class="form-grid single">
+          <div class="form-group">
+            <label for="station-select">Select Station</label>
+            <select id="station-select" class="form-control">
+              <option value="">Select a station...</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="getStationBoard()">
+          <span>View Station Board</span><span class="btn-icon">→</span>
+        </button>
+      </div>
+      <div id="station-results" class="results-area"></div>
+    </section>
+
+    <!-- ===== CHECK PNR ===== -->
+    <section class="tab-panel" id="panel-pnr">
+      <div class="panel-header">
+        <h2>🎫 Check PNR Status</h2>
+        <p>Enter your PNR number to view complete ticket details</p>
+      </div>
+      <div class="card">
+        <div class="form-grid single">
+          <div class="form-group">
+            <label for="pnr-input">PNR Number (UUID)</label>
+            <input type="text" id="pnr-input" class="form-control"
+              placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="checkPNR()">
+          <span>Check Status</span><span class="btn-icon">→</span>
+        </button>
+      </div>
+      <div id="pnr-results" class="results-area"></div>
+    </section>
+
+    <!-- ===== BOOK TICKET ===== -->
+    <section class="tab-panel" id="panel-book">
+      <div class="panel-header">
+        <h2>🎟️ Book Tickets</h2>
+        <p>Book tickets for one or more passengers using your registered account</p>
+      </div>
+      <div class="card">
+        <div class="info-box">
+          <strong>ℹ️ Demo Accounts:</strong> Use <code>abc@abc.com</code> with password <code>abc@abc.com</code> to book tickets, or <a href="#" onclick="switchTab('register')">register your own account</a>.
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="book-email">Your Email (Registered Account)</label>
+            <input type="email" id="book-email" class="form-control" placeholder="abc@abc.com" />
+          </div>
+          <div class="form-group">
+            <label for="book-src">From Station</label>
+            <select id="book-src" class="form-control"><option value="">Select...</option></select>
+          </div>
+          <div class="form-group">
+            <label for="book-dest">To Station</label>
+            <select id="book-dest" class="form-control"><option value="">Select...</option></select>
+          </div>
+          <div class="form-group">
+            <label for="book-train">Train</label>
+            <select id="book-train" class="form-control"><option value="">Select...</option></select>
+          </div>
+          <div class="form-group">
+            <label for="book-date">Journey Date</label>
+            <input type="date" id="book-date" class="form-control" />
+          </div>
+        </div>
+
+        <div class="passengers-section">
+          <div class="passengers-header">
+            <h3>Passengers</h3>
+            <button class="btn-secondary" onclick="addPassenger()">+ Add Passenger</button>
+          </div>
+          <div id="passengers-list">
+            <!-- Passenger rows injected here -->
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="bookTicket()">
+          <span>Book Tickets</span><span class="btn-icon">🎫</span>
+        </button>
+      </div>
+      <div id="book-results" class="results-area"></div>
+    </section>
+
+    <!-- ===== REGISTER ===== -->
+    <section class="tab-panel" id="panel-register">
+      <div class="panel-header">
+        <h2>✨ Create Account</h2>
+        <p>Register as a new user to start booking railway tickets</p>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="Shaurya Kumar" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="shaurya@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-age">Age</label>
+            <input type="number" id="reg-age" class="form-control" placeholder="20" min="1" />
+          </div>
+          <div class="form-group">
+            <label for="reg-mobile">Mobile Number</label>
+            <input type="tel" id="reg-mobile" class="form-control" placeholder="+91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" class="form-control" placeholder="Your secure password" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="registerUser()">
+          <span>Create Account</span><span class="btn-icon">✨</span>
+        </button>
+      </div>
+      <div id="register-results" class="results-area"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">🚂 RailConnect</div>
+      <p>Built with PostgreSQL + PL/pgSQL + Node.js + Express</p>
+      <p class="footer-note">PBL Project — Database Management System | 2024</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="loading-overlay hidden">
+    <div class="loading-spinner">
+      <div class="train-loading">🚂</div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

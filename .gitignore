@@ -1,2 +1,22 @@
-temp.sql
-test.sql
+# Dependency directories
+node_modules/
+web/backend/node_modules/
+
+# Environment secrets
+web/backend/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+
+# Build output
+dist/
+build/
